@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEO Audit Tool · P1VOT by CREME Consultants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0A1329;
+      --gold: #C5A059;
+      --gold-light: #e8c98a;
+      --gold-dim: #9a7a3f;
+      --offwhite: #F4F4F1;
+      --darknavy: #050A1B;
+      --white: #ffffff;
+      --border: #e0ddd6;
+      --text-muted: #666;
+      --text-body: #333;
+      --green: #27ae60;
+      --red: #c0392b;
+    }
+
+    html, body {
+      background: var(--offwhite);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-body);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--navy);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-text { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--gold); letter-spacing: 0.04em; }
+    .logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.1em; text-transform: uppercase; }
+    .header-badge { background: rgba(197,160,89,0.15); border: 1px solid rgba(197,160,89,0.3); color: var(--gold); font-size: 11px; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, var(--darknavy) 0%, var(--navy) 100%);
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+    }
+    .hero-badge { display: inline-block; background: rgba(197,160,89,0.15); border: 1px solid rgba(197,160,89,0.25); color: var(--gold); font-size: 11px; padding: 5px 16px; border-radius: 20px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.25rem; }
+    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 600; color: #fff; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1rem; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { color: rgba(255,255,255,0.65); font-size: 15px; max-width: 540px; margin: 0 auto 2rem; line-height: 1.7; }
+
+    /* ── INPUT CARD ── */
+    .input-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(197,160,89,0.2);
+      border-radius: 14px;
+      padding: 1.5rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .input-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+    .input-row { display: flex; gap: 10px; }
+    .url-input {
+      flex: 1;
+      padding: 13px 16px;
+      border: 1.5px solid rgba(197,160,89,0.3);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      background: rgba(255,255,255,0.07);
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .url-input::placeholder { color: rgba(255,255,255,0.3); }
+    .url-input:focus { border-color: var(--gold); background: rgba(255,255,255,0.1); }
+    .btn-analyze {
+      background: var(--gold);
+      color: var(--navy);
+      border: none;
+      padding: 13px 26px;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .btn-analyze:hover { background: var(--gold-light); }
+    .btn-analyze:active { transform: scale(0.98); }
+    .btn-analyze:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .status { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,0.5); min-height: 18px; font-style: italic; text-align: center; }
+
+    /* ── MAIN CONTENT ── */
+    main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+    .error-box { background: #fff5f5; border: 1px solid #fcc; border-radius: 10px; padding: 14px 18px; font-size: 13.5px; color: var(--red); display: none; margin-bottom: 1.5rem; }
+
+    .results { display: none; }
+
+    /* ── SCORE HERO ── */
+    .score-hero {
+      background: var(--navy);
+      border-radius: 14px;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .score-left .lbl { color: rgba(255,255,255,0.5); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+    .score-num { font-family: 'Cormorant Garamond', serif; font-size: 4rem; font-weight: 600; color: var(--gold); line-height: 1; }
+    .verdict { font-size: 15px; color: #fff; font-weight: 500; margin-top: 4px; }
+    .s-summary { color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 8px; line-height: 1.65; max-width: 400px; }
+    .score-ring { width: 100px; height: 100px; flex-shrink: 0; }
+
+    /* ── METRICS ── */
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+    .mc { background: var(--white); border-radius: 10px; padding: 1rem; border: 1px solid var(--border); }
+    .mc-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: #999; font-weight: 500; }
+    .mc-score { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; margin: 4px 0 2px; }
+    .bar { height: 3px; background: #eee; border-radius: 2px; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+    .mc-note { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-top: 7px; }
+
+    /* ── SECTIONS ── */
+    .section { margin-bottom: 2rem; }
+    .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; color: var(--navy); }
+    .section-pill { font-size: 10px; background: var(--navy); color: var(--gold); padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ── RECOMMENDATIONS ── */
+    .rec-item { background: var(--white); border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; padding: 12px 16px; margin-bottom: 8px; }
+    .rec-item .rh { font-weight: 500; color: var(--navy); font-size: 13.5px; margin-bottom: 3px; }
+    .rec-item .rb { color: #555; font-size: 13px; line-height: 1.55; }
+    .p-high { border-left-color: var(--red); }
+    .p-med  { border-left-color: var(--gold); }
+    .p-low  { border-left-color: var(--green); }
+
+    /* ── VISIBILITY CARDS ── */
+    .vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .vis-card { background: var(--white); border-radius: 10px; border: 1px solid var(--border); padding: 1.1rem 1.2rem; }
+    .vc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .vc-title { font-size: 13.5px; font-weight: 500; color: var(--navy); line-height: 1.35; }
+    .vis-tag { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; flex-shrink: 0; }
+    .tag-quick    { background: #e8f5e9; color: #2e7d32; }
+    .tag-ongoing  { background: #fff8e1; color: #e65100; }
+    .tag-strategic{ background: #e3f2fd; color: #1565c0; }
+    .vc-body { font-size: 12.5px; color: #555; line-height: 1.55; }
+
+    /* ── LEGEND ── */
+    .legend { display: flex; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--border); margin: 1.75rem 0; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--navy); text-align: center; padding: 1.5rem; }
+    footer p { font-size: 12px; color: rgba(255,255,255,0.4); letter-spacing: 0.04em; }
+    footer span { color: var(--gold); }
+
+    /* ── LOADING PULSE ── */
+    .pulse { animation: pl 1.2s infinite; }
+    @keyframes pl { 0%,100%{opacity:1}50%{opacity:.3} }
+
+    @media (max-width: 600px) {
+      .score-hero { flex-direction: column; text-align: center; }
+      .s-summary { max-width: 100%; }
+      .score-ring { width: 80px; height: 80px; }
+      .score-num { font-size: 3rem; }
+      header { padding: 1rem; }
+      .hero { padding: 2.5rem 1.25rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div>
+      <div class="logo-text">P1VOT</div>
+      <div class="logo-sub">by CREME Consultants</div>
+    </div>
+  </div>
+  <div class="header-badge">Free Resource</div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">GEO Audit Tool</div>
+  <h1>Is Your Website Ready for<br><span>AI Search?</span></h1>
+  <p>Get an instant audit of how well your content is optimized for AI engines like ChatGPT, Claude, Gemini, and Perplexity — plus a personalized visibility improvement plan.</p>
+
+  <div class="input-card">
+    <div class="input-label">Enter your website URL</div>
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url" placeholder="https://yourwebsite.com" />
+      <button class="btn-analyze" id="auditBtn" onclick="runAudit()">Analyze</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</section>
+
+<main>
+  <div class="error-box" id="errBox"></div>
+
+  <div class="results" id="results">
+
+    <!-- SCORE HERO -->
+    <div class="score-hero">
+      <div class="score-left">
+        <div class="lbl">Overall GEO Score</div>
+        <div class="score-num" id="overallScore">—</div>
+        <div class="verdict" id="verdictText"></div>
+        <div class="s-summary" id="scoreSummary"></div>
+      </div>
+      <svg class="score-ring" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7"/>
+        <circle id="ringArc" cx="50" cy="50" r="42" fill="none" stroke="#C5A059" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"
+          transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1.2s ease"/>
+      </svg>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <div class="divider"></div>
+
+    <!-- RECOMMENDATIONS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Priority Recommendations</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>High Priority</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Medium Priority</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Low Priority</div>
+      </div>
+      <div id="recsList"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- VISIBILITY IMPROVEMENTS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Visibility Improvement Guide</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2e7d32"></div>Quick Win</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e65100"></div>Ongoing</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1565c0"></div>Strategic</div>
+      </div>
+      <div class="vis-grid" id="visList"></div>
+    </div>
+
+  </div><!-- /results -->
+</main>
+
+<footer>
+  <p>Analysis powered by <span>Claude AI</span> · A <span>P1VOT</span> Free Resource by CREME Consultants</p>
+</footer>
+
+<script>
+  async function runAudit() {
+    const urlVal = document.getElementById('urlInput').value.trim();
+    if (!urlVal) { alert('Please enter a website URL.'); return; }
+
+    const btn = document.getElementById('auditBtn');
+    const status = document.getElementById('status');
+    const errBox = document.getElementById('errBox');
+    const results = document.getElementById('results');
+
+    btn.disabled = true;
+    errBox.style.display = 'none';
+    results.style.display = 'none';
+    status.innerHTML = '<span class="pulse">Analyzing AI search readiness — this takes about 10 seconds...</span>';
+
+    try {
+      const res = await fetch('/.netlify/functions/geo-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: urlVal })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        throw new Error(data.error || 'Server error ' + res.status);
+      }
+
+      renderResults(data);
+      status.textContent = 'Analysis complete.';
+    } catch (e) {
+      status.textContent = '';
+      errBox.textContent = 'Analysis failed: ' + e.message;
+      errBox.style.display = 'block';
+    }
+
+    btn.disabled = false;
+  }
+
+  function scoreColor(s) {
+    return s >= 75 ? 'var(--green)' : s >= 50 ? 'var(--gold)' : 'var(--red)';
+  }
+
+  function renderResults(d) {
+    document.getElementById('overallScore').textContent = d.overall;
+    document.getElementById('verdictText').textContent = d.verdict;
+    document.getElementById('scoreSummary').textContent = d.summary;
+
+    const offset = 263.9 * (1 - d.overall / 100);
+    setTimeout(() => { document.getElementById('ringArc').style.strokeDashoffset = offset; }, 150);
+
+    // Metrics
+    const grid = document.getElementById('metricsGrid');
+    grid.innerHTML = '';
+    (d.metrics || []).forEach(m => {
+      const c = document.createElement('div');
+      c.className = 'mc';
+      c.innerHTML = `
+        <div class="mc-label">${m.name}</div>
+        <div class="mc-score" style="color:${scoreColor(m.score)}">${m.score}</div>
+        <div class="bar"><div class="bar-fill" style="width:0%;background:${scoreColor(m.score)}" data-w="${m.score}"></div></div>
+        <div class="mc-note">${m.note}</div>`;
+      grid.appendChild(c);
+    });
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+    }, 200);
+
+    // Recommendations
+    const rl = document.getElementById('recsList');
+    rl.innerHTML = '';
+    (d.recommendations || []).forEach(r => {
+      const el = document.createElement('div');
+      el.className = 'rec-item p-' + r.priority;
+      el.innerHTML = `<div class="rh">${r.title}</div><div class="rb">${r.detail}</div>`;
+      rl.appendChild(el);
+    });
+
+    // Visibility improvements
+    const vl = document.getElementById('visList');
+    vl.innerHTML = '';
+    const tagMap = {
+      quick:    { cls: 'tag-quick',     label: 'Quick Win' },
+      ongoing:  { cls: 'tag-ongoing',   label: 'Ongoing' },
+      strategic:{ cls: 'tag-strategic', label: 'Strategic' }
+    };
+    (d.visibility_improvements || []).forEach(v => {
+      const t = tagMap[v.type] || tagMap.ongoing;
+      const el = document.createElement('div');
+      el.className = 'vis-card';
+      el.innerHTML = `
+        <div class="vc-head">
+          <div class="vc-title">${v.title}</div>
+          <span class="vis-tag ${t.cls}">${t.label}</span>
+        </div>
+        <div class="vc-body">${v.detail}</div>`;
+      vl.appendChild(el);
+    });
+
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runAudit();
+  });
+</script>
+
+</body>
+</html>
